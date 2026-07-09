@@ -1,0 +1,40 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /risk-trade
+
+spring:
+  application:
+    name: risk-trade
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+risk-trade:
+  # 规则引擎服务地址
+  rule-engine:
+    base-url: http://localhost:8080/rule-engine
+    timeout-ms: 3000
+  # 模型服务配置
+  model:
+    enabled: true
+    timeout-ms: 50
+    base-url: http://localhost:8082/model-service
+  # 决策阈值
+  decision:
+    rule-weight: 0.6
+    model-weight: 0.4
+    block-score: 95.0
+    review-score: 80.0
+  # 降级配置
+  degradation:
+    feature-cache-ttl-seconds: 30
+    whitelist-cache-ttl-seconds: 10
+  # 白名单快检
+  whitelist:
+    enabled: true
+    users: vip_001,vip_002
+    merchants: m_trusted_001

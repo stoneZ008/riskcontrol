@@ -1,0 +1,10 @@
+/Users/cindy/git/riskcontrol/rule-engine/src/test/java/com/riskcontrol/ruleengine/RuleServiceTest.java
+/Users/cindy/git/riskcontrol/rule-engine/src/test/java/com/riskcontrol/ruleengine/template/TemplateRegistryTest.java
+/Users/cindy/git/riskcontrol/rule-engine/src/test/java/com/riskcontrol/ruleengine/version/VersionManagerTest.java
+/Users/cindy/git/riskcontrol/rule-engine/src/test/java/com/riskcontrol/ruleengine/executor/RuleExecutorTest.java
+/Users/cindy/git/riskcontrol/rule-engine/src/test/java/com/riskcontrol/ruleengine/compiler/ConflictDetectorTest.java
+/Users/cindy/git/riskcontrol/rule-engine/src/test/java/com/riskcontrol/ruleengine/dag/DecisionTreeTest.java
+/Users/cindy/git/riskcontrol/rule-engine/src/test/java/com/riskcontrol/ruleengine/hotreload/HotReloadManagerTest.java
+/Users/cindy/git/riskcontrol/rule-engine/src/test/java/com/riskcontrol/ruleengine/sandbox/RuleSandboxTest.java
+/Users/cindy/git/riskcontrol/rule-engine/src/test/java/com/riskcontrol/ruleengine/hotreload/LocalConfigCenterTest.java
+/Users/cindy/git/riskcontrol/rule-engine/src/test/java/com/riskcontrol/ruleengine/compiler/RuleCompilerTest.java

@@ -1,0 +1,41 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /rule-engine
+
+spring:
+  application:
+    name: rule-engine
+  datasource:
+    url: jdbc:h2:mem:rule_engine;DB_CLOSE_DELAY=-1;MODE=MySQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+rule-engine:
+  compile-cache:
+    max-size: 10000
+    expire-after-write-minutes: 60
+  sandbox:
+    enabled: true
+    execution-timeout-ms: 1000
+    max-expression-length: 10000
+    thread-pool-size: 32

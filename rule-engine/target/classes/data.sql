@@ -1,0 +1,4 @@
+INSERT INTO rule_definition (rule_id, rule_name, scene, description, priority, status, expression, features, action_type, action_detail, gray_percent, created_by) VALUES
+('TRADE_LARGE_AMOUNT_001', '大额异常交易检测', 'TRADE', '高额交易+高风险用户+多设备关联', 10, 'ACTIVE', 'amount > 10000 && user.risk_level >= 3 && real_time.device_accounts_1h > 3 && real_time.trade_count_5min > 5', 'user.risk_level,real_time.device_accounts_1h,real_time.trade_count_5min', 'REVIEW', '转人工审核-大额异常', 100, 'system'),
+('MARKETING_WOOL_001', '营销薅羊毛检测', 'MARKETING', '新用户+高频领券+高风险IP', 20, 'ACTIVE', 'coupon_count_today > 3 && user.register_days < 7 && real_time.ip_risk_score > 0.8', 'user.register_days,real_time.ip_risk_score', 'BLOCK', '拦截-薅羊毛', 100, 'system'),
+('ACCOUNT_NEW_DEVICE_001', '新设备登录检测', 'ACCOUNT', '新设备+异地登录+高风险时段', 30, 'ACTIVE', 'device.is_new == true && geo_distance(ip_lat, ip_lng, addr_lat, addr_lng) > 500 && time_diff(last_login, now) < 300', 'device.is_new', 'REVIEW', '转人工审核-新设备', 50, 'system');

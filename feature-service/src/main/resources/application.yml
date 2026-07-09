@@ -1,0 +1,77 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /feature-service
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:feature_service;DB_CLOSE_DELAY=-1;MODE=MySQL
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+  sql:
+    init:
+      mode: always
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: 200ms
+      lettuce:
+        pool:
+          max-active: 32
+          max-idle: 16
+          min-idle: 4
+          max-wait: 100ms
+
+feature-service:
+  redis:
+    key-prefix-separator: ":"
+    feature-ttl-seconds: 3600
+  cache:
+    offline-ttl-seconds: 300
+    realtime-snapshot-ttl-seconds: 60
+    max-size: 100000
+  degradation:
+    enabled: true
+    error-threshold: 10
+    error-rate-threshold: 0.5
+    recovery-time-seconds: 30
+    default-values:
+      user.risk_level: 1
+      user.register_days: 365
+      real_time.trade_count_5min: 0
+      real_time.ip_risk_score: 0.0
+      device.is_new: false
+  derived:
+    new-device-threshold-hours: 24
+  thread-pool:
+    core-pool-size: 8
+    max-pool-size: 32
+    queue-capacity: 200
+    thread-name-prefix: "feature-fetch-"
+  request-timeout-ms: 100
+  # 特征映射外化配置（不配置时使用内置默认22条映射）
+  # mappings:
+  #   - entity-type: USER
+  #     redis-feature-name: user_trade_count_5min
+  #     output-key: real_time.trade_count_5min
+  #     feature-type: LONG
+  #     normalize-rule: NONE
+  #   - entity-type: IP
+  #     redis-feature-name: ip_risk_score
+  #     output-key: real_time.ip_risk_score
+  #     feature-type: DOUBLE
+  #     normalize-rule: DIVIDE_100
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,cachestats
+  metrics:
+    enable:
+      cache: true
