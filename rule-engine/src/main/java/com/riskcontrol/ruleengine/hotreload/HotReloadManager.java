@@ -4,6 +4,7 @@ import com.riskcontrol.ruleengine.compiler.RuleCompiler;
 import com.riskcontrol.ruleengine.dag.DecisionTree;
 import com.riskcontrol.ruleengine.model.RuleDefinition;
 import com.riskcontrol.ruleengine.model.RuleScene;
+import com.riskcontrol.ruleengine.model.RuleSet;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +25,7 @@ public class HotReloadManager {
     private final ApplicationEventPublisher eventPublisher;
 
     private final AtomicReference<Map<RuleScene, List<RuleDefinition>>> activeRulesRef = new AtomicReference<>(new HashMap<>());
+    private final AtomicReference<Map<RuleScene, List<RuleSet>>> activeRuleSetsRef = new AtomicReference<>(new HashMap<>());
     private final DecisionTree decisionTree = new DecisionTree();
 
     @PostConstruct
@@ -33,17 +35,27 @@ public class HotReloadManager {
     }
 
     /**
-     * 全量重载 - 从 DB 加载所有 ACTIVE 规则，重建决策树并预编译所有规则。
-     * 用于应用启动初始化和兜底场景。
+     * 全量重载 - 兼容重载，无规则集时仅重载规则。
      */
     public void reloadAll(Map<RuleScene, List<RuleDefinition>> rulesByScene) {
-        Map<RuleScene, List<RuleDefinition>> snapshot = deepCopy(rulesByScene);
-        activeRulesRef.set(snapshot);
+        reloadAll(rulesByScene, Collections.emptyMap());
+    }
 
-        decisionTree.build(snapshot);
+    /**
+     * 全量重载 - 从 DB 加载所有 ACTIVE 规则与规则集，重建决策树并预编译所有规则。
+     * 用于应用启动初始化和兜底场景。
+     */
+    public void reloadAll(Map<RuleScene, List<RuleDefinition>> rulesByScene,
+                          Map<RuleScene, List<RuleSet>> ruleSetsByScene) {
+        Map<RuleScene, List<RuleDefinition>> rulesSnapshot = deepCopy(rulesByScene);
+        Map<RuleScene, List<RuleSet>> ruleSetsSnapshot = deepCopyRuleSets(ruleSetsByScene);
+        activeRulesRef.set(rulesSnapshot);
+        activeRuleSetsRef.set(ruleSetsSnapshot);
+
+        decisionTree.build(rulesSnapshot, ruleSetsSnapshot);
 
         Set<String> activeRuleIds = new HashSet<>();
-        for (List<RuleDefinition> rules : snapshot.values()) {
+        for (List<RuleDefinition> rules : rulesSnapshot.values()) {
             for (RuleDefinition rule : rules) {
                 activeRuleIds.add(rule.getRuleId());
                 try {
@@ -55,8 +67,8 @@ public class HotReloadManager {
         }
         decisionTree.cleanStaleHitRates(activeRuleIds);
 
-        log.info("All rules reloaded, decision tree built with {} total rules",
-                decisionTree.getTotalRuleCount());
+        log.info("All rules reloaded, decision tree built with {} total rules, {} rule sets",
+                decisionTree.getTotalRuleCount(), countRuleSets(ruleSetsSnapshot));
     }
 
     /**
@@ -101,7 +113,7 @@ public class HotReloadManager {
         }
 
         // 重建决策树（内存操作，开销低）
-        decisionTree.build(activeRulesRef.get());
+        decisionTree.build(activeRulesRef.get(), activeRuleSetsRef.get());
 
         log.info("Rule upserted: {} v{}", rule.getRuleId(), rule.getCurrentVersion());
     }
@@ -125,7 +137,7 @@ public class HotReloadManager {
             }
         }
 
-        decisionTree.build(activeRulesRef.get());
+        decisionTree.build(activeRulesRef.get(), activeRuleSetsRef.get());
 
         log.info("Rule removed from memory: {}", ruleId);
     }
@@ -150,11 +162,29 @@ public class HotReloadManager {
         return Collections.unmodifiableMap(activeRulesRef.get());
     }
 
+    public Map<RuleScene, List<RuleSet>> getActiveRuleSets() {
+        return Collections.unmodifiableMap(activeRuleSetsRef.get());
+    }
+
     private Map<RuleScene, List<RuleDefinition>> deepCopy(Map<RuleScene, List<RuleDefinition>> original) {
         Map<RuleScene, List<RuleDefinition>> copy = new HashMap<>();
         for (Map.Entry<RuleScene, List<RuleDefinition>> entry : original.entrySet()) {
             copy.put(entry.getKey(), new ArrayList<>(entry.getValue()));
         }
         return copy;
+    }
+
+    private Map<RuleScene, List<RuleSet>> deepCopyRuleSets(Map<RuleScene, List<RuleSet>> original) {
+        Map<RuleScene, List<RuleSet>> copy = new HashMap<>();
+        for (Map.Entry<RuleScene, List<RuleSet>> entry : original.entrySet()) {
+            copy.put(entry.getKey(), new ArrayList<>(entry.getValue()));
+        }
+        return copy;
+    }
+
+    private int countRuleSets(Map<RuleScene, List<RuleSet>> ruleSetsByScene) {
+        return ruleSetsByScene.values().stream()
+                .mapToInt(List::size)
+                .sum();
     }
 }

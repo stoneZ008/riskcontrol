@@ -22,5 +22,9 @@ public interface RuleRepository extends JpaRepository<RuleDefinitionEntity, Long
     @Query("SELECT r FROM RuleDefinitionEntity r WHERE r.scene = :scene AND r.status = :status ORDER BY r.priority ASC")
     List<RuleDefinitionEntity> findActiveRulesBySceneOrdered(@Param("scene") RuleScene scene, @Param("status") RuleStatus status);
 
+    List<RuleDefinitionEntity> findByRuleSetId(String ruleSetId);
+
+    List<RuleDefinitionEntity> findByRuleSetIdAndStatus(String ruleSetId, RuleStatus status);
+
     boolean existsByRuleId(String ruleId);
 }

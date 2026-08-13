@@ -1,0 +1,21 @@
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: strategy-admin-test
+      auto-offset-reset: latest
+    listener:
+      auto-startup: false
+  redis:
+    host: localhost
+    port: 6379
+
+strategy-admin:
+  rule-engine:
+    base-url: http://localhost:8080/rule-engine
+  feature-service:
+    base-url: http://localhost:8082/feature-service
+  experiment:
+    min-sample-size: 100
+    significance-level: 0.05
+    metrics-aggregate-interval-ms: 60000

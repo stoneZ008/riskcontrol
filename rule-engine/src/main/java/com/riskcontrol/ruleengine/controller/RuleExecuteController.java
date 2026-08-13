@@ -22,7 +22,7 @@ public class RuleExecuteController {
     @PostMapping("/execute")
     public ApiResponse<DecisionResult> execute(@RequestBody ExecuteRequest request) {
         FeatureContext context = FeatureContext.of(request.getFeatures());
-        DecisionResult result = ruleService.execute(request.getScene(), context);
+        DecisionResult result = ruleService.execute(request.getScene(), request.getRuleSetId(), context);
         return ApiResponse.success(result);
     }
 
@@ -36,6 +36,7 @@ public class RuleExecuteController {
     @Data
     public static class ExecuteRequest {
         private RuleScene scene;
+        private String ruleSetId;
         private Map<String, Object> features;
     }
 

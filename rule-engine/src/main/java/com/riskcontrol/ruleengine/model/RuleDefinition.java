@@ -27,6 +27,7 @@ public class RuleDefinition {
     private String actionDetail;
     private int actionExpireHours;
     private int grayPercent;
+    private String ruleSetId;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private int currentVersion;

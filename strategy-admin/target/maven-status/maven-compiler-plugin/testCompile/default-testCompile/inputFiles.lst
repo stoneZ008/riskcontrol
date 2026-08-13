@@ -1,0 +1,9 @@
+/Users/cindy/git/github/riskcontrol/strategy-admin/src/test/java/com/riskcontrol/admin/controller/GrayReleaseApiIntegrationTest.java
+/Users/cindy/git/github/riskcontrol/strategy-admin/src/test/java/com/riskcontrol/admin/service/StrategyServiceTest.java
+/Users/cindy/git/github/riskcontrol/strategy-admin/src/test/java/com/riskcontrol/admin/service/GrayReleaseServiceTest.java
+/Users/cindy/git/github/riskcontrol/strategy-admin/src/test/java/com/riskcontrol/admin/dag/DagValidatorTest.java
+/Users/cindy/git/github/riskcontrol/strategy-admin/src/test/java/com/riskcontrol/admin/controller/ExperimentApiIntegrationTest.java
+/Users/cindy/git/github/riskcontrol/strategy-admin/src/test/java/com/riskcontrol/admin/controller/StrategyApiIntegrationTest.java
+/Users/cindy/git/github/riskcontrol/strategy-admin/src/test/java/com/riskcontrol/admin/dag/DiffCalculatorTest.java
+/Users/cindy/git/github/riskcontrol/strategy-admin/src/test/java/com/riskcontrol/admin/service/ExperimentServiceTest.java
+/Users/cindy/git/github/riskcontrol/strategy-admin/src/test/java/com/riskcontrol/admin/dag/DagCompilerTest.java

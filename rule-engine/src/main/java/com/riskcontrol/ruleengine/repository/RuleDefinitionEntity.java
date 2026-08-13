@@ -64,6 +64,9 @@ public class RuleDefinitionEntity {
     @Column(name = "gray_percent")
     private int grayPercent;
 
+    @Column(name = "rule_set_id")
+    private String ruleSetId;
+
     @Column(name = "start_time")
     private LocalDateTime startTime;
 

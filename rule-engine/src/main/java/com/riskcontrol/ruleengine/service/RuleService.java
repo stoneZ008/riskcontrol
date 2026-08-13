@@ -34,6 +34,7 @@ public class RuleService {
 
     private final RuleRepository ruleRepository;           // 规则持久化
     private final VersionRepository versionRepository;     // 版本记录持久化
+    private final RuleSetRepository ruleSetRepository;     // 规则集持久化
     private final RuleCompiler ruleCompiler;               // Aviator 表达式编译
     private final RuleValidator ruleValidator;             // 表达式语法校验
     private final RuleExecutor ruleExecutor;               // 规则执行引擎
@@ -58,8 +59,13 @@ public class RuleService {
                 .map(this::toModel)
                 .collect(Collectors.groupingBy(RuleDefinition::getScene));
 
-        hotReloadManager.reloadAll(rulesByScene);
-        log.info("Loaded {} active rules into memory", entities.size());
+        List<RuleSetEntity> ruleSetEntities = ruleSetRepository.findByStatus(RuleSetStatus.ACTIVE);
+        Map<RuleScene, List<RuleSet>> ruleSetsByScene = ruleSetEntities.stream()
+                .map(this::toRuleSetModel)
+                .collect(Collectors.groupingBy(RuleSet::getScene));
+
+        hotReloadManager.reloadAll(rulesByScene, ruleSetsByScene);
+        log.info("Loaded {} active rules and {} active rule sets into memory", entities.size(), ruleSetEntities.size());
     }
 
     /**
@@ -308,13 +314,31 @@ public class RuleService {
      * @return 决策结果
      */
     public DecisionResult execute(RuleScene scene, FeatureContext context) {
+        return execute(scene, null, context);
+    }
+
+    /**
+     * 执行规则决策（指定规则集）
+     * <p>
+     * 流程：DAG决策树筛选规则 -> 执行器批量求值 -> 更新命中率统计 -> 按优先级返回决策结果
+     * <p>
+     * 决策优先级：BLOCK > LIMIT > REVIEW > PASS，即任一规则命中拦截则整体拦截，
+     * 否则任一规则命中限流则整体限流，否则任一规则命中人审则整体转人审，都不命中则放行。
+     * 异常时返回降级结果（放行 + 降级标记），保障业务可用性。
+     *
+     * @param scene     风控场景（交易、营销、账号等）
+     * @param ruleSetId 指定规则集ID，为 null 时执行该场景下所有规则集
+     * @param context   特征上下文，包含实时/离线特征值
+     * @return 决策结果
+     */
+    public DecisionResult execute(RuleScene scene, String ruleSetId, FeatureContext context) {
         long start = System.nanoTime();
         String traceId = UUID.randomUUID().toString();
 
         try {
             // 通过决策树按场景+特征筛选需要执行的规则集合
             DecisionTree decisionTree = hotReloadManager.getDecisionTree();
-            List<RuleDefinition> rules = decisionTree.getRulesToExecute(scene, context);
+            List<RuleDefinition> rules = decisionTree.getRulesToExecute(scene, ruleSetId, context);
 
             // 无匹配规则，直接放行
             if (rules.isEmpty()) {
@@ -413,6 +437,7 @@ public class RuleService {
                 .actionDetail(entity.getActionDetail())
                 .actionExpireHours(entity.getActionExpireHours())
                 .grayPercent(entity.getGrayPercent())
+                .ruleSetId(entity.getRuleSetId())
                 .startTime(entity.getStartTime())
                 .endTime(entity.getEndTime())
                 .currentVersion(entity.getCurrentVersion())
@@ -430,6 +455,24 @@ public class RuleService {
         if (model.getFeatures() != null) {
             entity.setFeatures(String.join(",", model.getFeatures()));
         }
+        entity.setRuleSetId(model.getRuleSetId());
         return entity;
+    }
+
+    private RuleSet toRuleSetModel(RuleSetEntity entity) {
+        return RuleSet.builder()
+                .id(entity.getId())
+                .ruleSetId(entity.getRuleSetId())
+                .ruleSetName(entity.getRuleSetName())
+                .scene(entity.getScene())
+                .description(entity.getDescription())
+                .routingFeature(entity.getRoutingFeature())
+                .routingValue(entity.getRoutingValue())
+                .status(entity.getStatus())
+                .createdBy(entity.getCreatedBy())
+                .updatedBy(entity.getUpdatedBy())
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
+                .build();
     }
 }
